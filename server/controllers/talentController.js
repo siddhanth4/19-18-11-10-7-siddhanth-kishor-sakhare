@@ -36,20 +36,35 @@ const getMyTasks = async (req, res) => {
 // @access Talent
 const claimTask = async (req, res) => {
   try {
-    // Two talents can both pass the status === 'Open' check before either saves,
-    // then both write Claimed. Proper fix: findOneAndUpdate({ _id, status: 'Open' })
-    const task = await Task.findById(req.params.id);
+    // ATOMIC FIX: Find the task AND update it in one single unbreakable database operation.
+    // The query explicitly requires status: 'Open'. If someone else already claimed it
+    // a millisecond ago, the status is no longer 'Open', and this will return null.
+    const task = await Task.findOneAndUpdate(
+      { 
+        _id: req.params.id, 
+        status: 'Open' 
+      },
+      { 
+        $set: { 
+          status: 'Claimed', 
+          assignedTo: req.user._id 
+        } 
+      },
+      { new: true } // Returns the updated document
+    );
 
+    // If task is null, it means the query failed to find an 'Open' task with that ID.
     if (!task) {
-      return res.status(404).json({ message: 'Task not found' });
+      // Let's figure out WHY it failed so we can give the user a helpful error message.
+      const existingTask = await Task.findById(req.params.id);
+      
+      if (!existingTask) {
+        return res.status(404).json({ message: 'Task not found' });
+      } else {
+        // The task exists, but it wasn't 'Open'. Someone else beat them to it!
+        return res.status(400).json({ message: 'Task is no longer available' });
+      }
     }
-
-    if (task.status !== 'Open') {
-      return res.status(400).json({ message: 'Task is no longer available' });
-    }
-    task.status = 'Claimed';
-    task.assignedTo = req.user._id;
-    await task.save();
 
     res.json(task);
   } catch (error) {

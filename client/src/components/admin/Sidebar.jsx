@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
-/* ── Clean SVG line-art icons (no emojis, no AI icons) ── */
+/* ── Clean SVG line-art icons ── */
 const IconDashboard = () => (
   <svg className="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     <rect x="2" y="2" width="7" height="7" rx="1.5"/>
@@ -46,68 +46,92 @@ const navItems = [
   { label: 'Talents',     path: '/admin/talents',     Icon: IconTalents     },
 ];
 
-const Sidebar = () => {
+// RESPONSIVE FIX: Added isOpen and onClose props to control the drawer state
+const Sidebar = ({ isOpen, onClose }) => {
   const { user, logout } = useAuth();
   const navigate  = useNavigate();
   const location  = useLocation();
 
   return (
-    <aside className="fixed inset-y-0 left-0 w-[240px] flex flex-col z-50"
-      style={{ background: '#0D0D0D' }}>
+    <>
+      {/* RESPONSIVE FIX: Mobile Backdrop overlay - tapping this closes the sidebar */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity"
+          onClick={onClose}
+        />
+      )}
 
-      {/* Brand */}
-      <div className="flex items-center justify-center px-5 py-6">
-        <img src="/modelsuite-talents.png" alt="ModelSuite Talents" className="w-40 h-auto object-contain" />
-      </div>
+      {/* RESPONSIVE FIX: Mobile slide-in animation using Tailwind translate classes */}
+      <aside 
+        className={`fixed inset-y-0 left-0 w-[240px] flex flex-col z-50 transform transition-transform duration-300 ease-in-out
+          ${isOpen ? 'translate-x-0' : '-translate-x-full'} 
+          md:translate-x-0`}
+        style={{ background: '#0D0D0D' }}>
 
-      <div className="sidebar-divider mx-4" />
-
-      {/* Nav */}
-      <nav className="flex flex-col gap-0.5 flex-1 px-3 pt-5">
-        <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] px-2 mb-2"
-          style={{ color: 'rgba(255,255,255,0.25)', fontFamily: 'Inter, sans-serif' }}>
-          Menu
-        </p>
-
-        {navItems.map(({ label, path, Icon }) => {
-          const isActive = location.pathname === path;
-          return (
-            <button key={path}
-              onClick={() => navigate(path)}
-              className={`nav-item ${isActive ? 'nav-active' : ''}`}>
-              <Icon />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Footer */}
-      <div className="px-3 pb-5">
-        <div className="sidebar-divider mb-4" />
-        <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full avatar-admin flex items-center justify-center text-[12px] font-bold text-white shrink-0">
-              {user?.name?.[0]?.toUpperCase() ?? 'A'}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[13px] font-semibold truncate max-w-[110px]"
-                style={{ color: '#E5E2E1', fontFamily: 'Inter, sans-serif' }}>
-                {user?.name}
-              </p>
-              <p className="text-[11px]" style={{ color: '#4B5563' }}>Admin</p>
-            </div>
-          </div>
-
-          <button
-            onClick={() => { logout(); navigate('/login'); }}
-            title="Sign out"
-            className="logout-btn">
-            <IconLogout />
-          </button>
+        {/* Brand */}
+        <div className="flex items-center justify-center px-5 py-6">
+          <img src="/modelsuite-talents.png" alt="ModelSuite Talents" className="w-40 h-auto object-contain" />
         </div>
-      </div>
-    </aside>
+
+        <div className="sidebar-divider mx-4" />
+
+        {/* Nav */}
+        <nav className="flex flex-col gap-0.5 flex-1 px-3 pt-5">
+          <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] px-2 mb-2"
+            style={{ color: 'rgba(255,255,255,0.25)', fontFamily: 'Inter, sans-serif' }}>
+            Menu
+          </p>
+
+          {navItems.map(({ label, path, Icon }) => {
+            const isActive = location.pathname === path;
+            return (
+              <button key={path}
+                // RESPONSIVE FIX: Close the sidebar automatically when a mobile user clicks a link
+                onClick={() => { navigate(path); if(onClose) onClose(); }}
+                className={`nav-item ${isActive ? 'nav-active' : ''}`}>
+                <Icon />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div className="px-3 pb-5">
+          <div className="sidebar-divider mb-4" />
+          
+          {/* UX FIX: Changed from flex-row to flex-col to allow a full-width logout button */}
+          <div className="flex flex-col gap-4 px-1">
+            
+            {/* User Profile Info */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full avatar-admin flex items-center justify-center text-[12px] font-bold text-white shrink-0">
+                {user?.name?.[0]?.toUpperCase() ?? 'A'}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold truncate max-w-[110px]"
+                  style={{ color: '#E5E2E1', fontFamily: 'Inter, sans-serif' }}>
+                  {user?.name}
+                </p>
+                <p className="text-[11px]" style={{ color: '#4B5563' }}>Admin</p>
+              </div>
+            </div>
+
+            {/* UX FIX: Clear, labeled Logout Button with better click affordance */}
+            <button
+              onClick={() => { logout(); navigate('/login'); }}
+              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-[8px] text-[13px] font-semibold transition-all cursor-pointer hover:bg-opacity-80"
+              style={{ color: '#F87171', background: 'rgba(248, 113, 113, 0.1)', border: '1px solid rgba(248, 113, 113, 0.2)' }}
+            >
+              <IconLogout />
+              Logout
+            </button>
+            
+          </div>
+        </div>
+      </aside>
+    </>
   );
 };
 

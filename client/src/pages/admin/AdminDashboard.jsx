@@ -20,12 +20,20 @@ const IconPlus = () => (
   </svg>
 );
 
+/* ── Menu icon (Mobile) ── */
+const IconMenu = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 12h18M3 6h18M3 18h18"/>
+  </svg>
+);
+
 const AdminDashboard = () => {
-  const [tasks, setTasks]           = useState([]);
-  const [showCreate, setShowCreate] = useState(false);
-  const [editTask, setEditTask]     = useState(null);
-  const [search, setSearch]         = useState('');
+  const [tasks, setTasks]               = useState([]);
+  const [showCreate, setShowCreate]     = useState(false);
+  const [editTask, setEditTask]         = useState(null);
+  const [search, setSearch]             = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const loadTasks = async () => {
     try {
@@ -64,32 +72,44 @@ const AdminDashboard = () => {
 
   return (
     <div className="flex min-h-screen" style={{ background: '#050505' }}>
-      <Sidebar />
+      {/* Sidebar with mobile drawer state */}
+      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
-      <main className="ml-[240px] flex-1 px-8 py-8" style={{ maxWidth: 'calc(100vw - 240px)' }}>
+      <main className="flex-1 w-full px-4 sm:px-8 py-6 sm:py-8 md:ml-[240px] overflow-hidden">
 
         {/* Page header */}
-        <div className="flex items-center justify-between mb-7 page-section">
-          <div>
-            <h1 className="font-display text-[22px] font-semibold tracking-tight"
-              style={{ color: '#F0F0F0', fontFamily: 'Poppins, sans-serif' }}>
-              Task Management
-            </h1>
-            <p className="mt-0.5 text-[13px]" style={{ color: '#6B7280' }}>
-              Create, assign, and track all tasks across your talent pool.
-            </p>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-7 page-section">
+          
+          <div className="flex items-center gap-3">
+            {/* Hamburger Button (Hidden on Desktop) */}
+            <button 
+              onClick={() => setIsSidebarOpen(true)}
+              className="md:hidden p-2 -ml-2 text-gray-400 hover:text-white cursor-pointer"
+            >
+              <IconMenu />
+            </button>
+            
+            <div>
+              <h1 className="font-display text-[22px] font-semibold tracking-tight"
+                style={{ color: '#F0F0F0', fontFamily: 'Poppins, sans-serif' }}>
+                Task Management
+              </h1>
+              <p className="mt-0.5 text-[13px]" style={{ color: '#6B7280' }}>
+                Create, assign, and track all tasks across your talent pool.
+              </p>
+            </div>
           </div>
 
           <button
             onClick={() => setShowCreate(true)}
-            className="btn-gradient flex items-center gap-2 px-4 py-2.5 rounded-[10px] text-[13px] font-semibold cursor-pointer font-sans">
+            className="btn-gradient flex items-center gap-2 px-4 py-2.5 rounded-[10px] text-[13px] font-semibold cursor-pointer font-sans whitespace-nowrap">
             <IconPlus />
             Create Task
           </button>
         </div>
 
         {/* Stats grid */}
-        <div className="grid grid-cols-4 gap-4 mb-6 page-section">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 page-section">
           {statCards.map(({ label, value, colorClass, valueColor }) => (
             <div key={label} className={`stat-card ${colorClass}`}>
               <span className="block text-[10.5px] font-semibold uppercase tracking-[0.08em] mb-3"
@@ -105,9 +125,9 @@ const AdminDashboard = () => {
         </div>
 
         {/* Tasks table */}
-        <div className="tasks-container page-section">
+        <div className="tasks-container page-section overflow-hidden rounded-xl">
           {/* Table toolbar */}
-          <div className="table-header-bar">
+          <div className="table-header-bar flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <h2 className="text-[15px] font-semibold"
                 style={{ color: '#E5E2E1', fontFamily: 'Poppins, sans-serif' }}>
@@ -124,9 +144,9 @@ const AdminDashboard = () => {
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 w-full md:w-auto">
               {/* Search */}
-              <div className="relative">
+              <div className="relative w-full sm:w-auto">
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2" style={{ color: '#4B5563' }}>
                   <IconSearch />
                 </span>
@@ -135,8 +155,7 @@ const AdminDashboard = () => {
                   placeholder="Search tasks…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="search-input-glass"
-                  style={{ minWidth: '180px' }}
+                  className="search-input-glass w-full sm:min-w-[180px]"
                 />
               </div>
 
@@ -144,14 +163,14 @@ const AdminDashboard = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="search-input-glass custom-select"
+                className="search-input-glass custom-select w-full sm:w-auto"
                 style={{ paddingLeft: '12px', cursor: 'pointer' }}>
-                <option value="All">All Status</option>
-                <option value="Open">Open</option>
-                <option value="Claimed">Claimed</option>
-                <option value="Submitted">Submitted</option>
-                <option value="Approved">Approved</option>
-                <option value="Rejected">Rejected</option>
+                <option value="All" style={{ background: '#0F0F0F', color: '#E5E2E1' }}>All Status</option>
+                <option value="Open" style={{ background: '#0F0F0F', color: '#E5E2E1' }}>Open</option>
+                <option value="Claimed" style={{ background: '#0F0F0F', color: '#E5E2E1' }}>Claimed</option>
+                <option value="Submitted" style={{ background: '#0F0F0F', color: '#E5E2E1' }}>Submitted</option>
+                <option value="Approved" style={{ background: '#0F0F0F', color: '#E5E2E1' }}>Approved</option>
+                <option value="Rejected" style={{ background: '#0F0F0F', color: '#E5E2E1' }}>Rejected</option>
               </select>
             </div>
           </div>

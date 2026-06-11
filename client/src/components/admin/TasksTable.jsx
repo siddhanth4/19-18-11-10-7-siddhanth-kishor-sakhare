@@ -66,8 +66,10 @@ const TasksTable = ({ tasks, onEdit, onRefresh }) => {
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse" style={{ fontSize: '13.5px' }}>
+    // 1. ADDED w-full AND overflow-x-auto to perfectly constrain the container
+    <div className="w-full overflow-x-auto">
+      {/* 2. ADDED min-w-[900px] to force the table wide enough to trigger the container's scrollbar on mobile */}
+      <table className="w-full min-w-[900px] border-collapse" style={{ fontSize: '13.5px' }}>
         <thead>
           <tr>
             <th className="table-th">Title</th>
